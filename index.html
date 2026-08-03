@@ -1,0 +1,384 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechStoreBy-Shreya</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+<header class="sticky top-0 z-50 bg-white shadow-md">
+  <div class="max-w-7xl mx-auto px-4 py-4 flex items-center gap-4">
+    <h1 class="text-2xl font-bold text-blue-600 whitespace-nowrap">TechStoreBy-Shreya</h1>
+    <div class="flex-1 relative">
+      <input id="search" type="text" placeholder="Search products..." class="w-full border border-gray-300 rounded-full px-5 py-3 outline-none focus:ring-2 focus:ring-blue-500">
+      <i data-lucide="search" class="absolute right-5 top-3.5 text-gray-500 w-5"></i>
+    </div>
+    <button onclick="toggleCart()" class="relative p-2">
+      <i data-lucide="shopping-cart" class="w-7 h-7"></i>
+      <span id="cartCount" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+    </button>
+    <button onclick="openAdminLogin()" class="bg-gray-900 text-white px-4 py-2 rounded-lg font-semibold hover:bg-gray-800">🔐 Admin</button>
+  </div>
+</header>
+
+<section class="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+  <div class="max-w-7xl mx-auto px-6 py-20 text-center">
+    <h2 class="text-4xl md:text-6xl font-bold mb-4">Latest Tech Gadgets at 50% Off</h2>
+    <p class="text-lg mb-8">Upgrade your technology with amazing deals today.</p>
+    <button onclick="document.getElementById('products').scrollIntoView()" class="bg-white text-blue-600 font-bold px-8 py-3 rounded-full hover:bg-gray-100">Shop Now</button>
+  </div>
+</section>
+
+<main id="products" class="max-w-7xl mx-auto px-6 py-12">
+  <h2 class="text-3xl font-bold mb-8 text-center">Featured Products</h2>
+  <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+</main>
+
+<div id="cartOverlay" onclick="toggleCart()" class="fixed inset-0 bg-black/40 z-[55] hidden"></div>
+<div id="cartPanel" class="fixed inset-y-0 right-0 w-full sm:w-96 bg-white shadow-2xl z-[60] translate-x-full transition-transform duration-300">
+  <div class="p-5 border-b flex justify-between items-center">
+    <div><h2 class="text-2xl font-bold">Shopping Cart</h2><p class="text-sm text-gray-500">Your selected products</p></div>
+    <button onclick="toggleCart()" class="p-2 rounded-full hover:bg-gray-100"><i data-lucide="x"></i></button>
+  </div>
+  <div id="cartItems" class="p-5 space-y-4 max-h-[38vh] overflow-y-auto"></div>
+  <div class="absolute bottom-0 w-full p-5 border-t bg-white">
+    <div class="mb-3">
+      <label class="block text-sm font-semibold mb-2">Promo Code</label>
+      <div class="flex gap-2">
+        <input id="promoCode" type="text" placeholder="Enter promo code" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 uppercase">
+        <button onclick="applyCoupon()" class="bg-gray-800 text-white px-4 py-2 rounded-lg font-semibold">Apply</button>
+      </div>
+      <p id="couponMessage" class="text-sm mt-2"></p>
+    </div>
+    <div class="space-y-2 text-sm border-t pt-3">
+      <div class="flex justify-between"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+      <div class="flex justify-between text-green-600"><span>Discount</span><span id="discount">- $0.00</span></div>
+      <div class="flex justify-between text-xl font-bold border-t pt-2"><span>Final Payable</span><span id="total">$0.00</span></div>
+    </div>
+    <button onclick="openCheckout()" class="w-full bg-blue-600 text-white py-3 mt-4 rounded-lg font-bold">Proceed to Checkout</button>
+  </div>
+</div>
+
+<div id="checkoutModal" class="fixed inset-0 bg-black/60 z-[100] hidden items-center justify-center p-4">
+  <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6">
+    <div class="flex justify-between items-center mb-6">
+      <div><h2 class="text-2xl font-bold">Checkout</h2><p class="text-gray-500 text-sm">Enter your delivery details</p></div>
+      <button onclick="closeCheckout()" class="p-2 rounded-full hover:bg-gray-100"><i data-lucide="x"></i></button>
+    </div>
+    <form onsubmit="placeOrder(event)" class="space-y-4">
+      <input id="customerName" type="text" required placeholder="Customer Name" class="w-full border border-gray-300 rounded-lg px-4 py-3">
+      <textarea id="deliveryAddress" required rows="4" placeholder="Complete delivery address" class="w-full border border-gray-300 rounded-lg px-4 py-3"></textarea>
+      <div class="bg-gray-50 rounded-lg p-4 flex justify-between font-bold"><span>Order Total</span><span id="checkoutTotal">$0.00</span></div>
+      <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg font-bold">Place Order</button>
+    </form>
+  </div>
+</div>
+
+<div id="successModal" class="fixed inset-0 bg-black/60 z-[110] hidden items-center justify-center p-4">
+  <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-8 text-center">
+    <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-green-100 flex items-center justify-center"><i data-lucide="check-circle" class="w-14 h-14 text-green-600"></i></div>
+    <h2 class="text-3xl font-bold text-green-600 mb-3">Order Placed Successfully!</h2>
+    <p class="text-gray-600 mb-2">Thank you for shopping with TechStoreBy-Shreya.</p>
+    <p class="font-bold text-lg mb-6">Your Order ID is <span id="orderIdDisplay" class="text-blue-600"></span></p>
+    <button onclick="closeSuccess()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold">Continue Shopping</button>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div id="adminLoginModal" class="fixed inset-0 bg-black/70 z-[200] hidden items-center justify-center p-4">
+  <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-8">
+    <div class="text-center mb-6"><div class="text-5xl mb-3">🔐</div><h2 class="text-3xl font-bold">Admin Login</h2><p class="text-gray-500 mt-2">TechStoreBy-Shreya Admin Panel</p></div>
+    <input id="adminUsername" type="text" placeholder="Admin Username" class="w-full border rounded-lg px-4 py-3 mb-4">
+    <input id="adminPassword" type="password" placeholder="Admin Password" class="w-full border rounded-lg px-4 py-3 mb-4">
+    <p id="adminLoginMessage" class="text-red-500 text-sm mb-3"></p>
+    <button onclick="adminLogin()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold">Login</button>
+    <button onclick="closeAdminLogin()" class="w-full mt-3 bg-gray-200 py-3 rounded-lg font-semibold">Cancel</button>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="adminDashboard" class="fixed inset-0 bg-gray-100 z-[190] hidden overflow-y-auto">
+  <div class="max-w-7xl mx-auto p-6">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+      <div><h1 class="text-3xl font-bold">TechStoreBy-Shreya</h1><p class="text-gray-500">Admin Dashboard</p></div>
+      <div class="flex gap-3">
+        <button onclick="loadAdminData()" class="bg-blue-600 text-white px-5 py-3 rounded-lg font-semibold">🔄 Refresh</button>
+        <button onclick="adminLogout()" class="bg-red-600 text-white px-5 py-3 rounded-lg font-semibold">Logout</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-5 mb-8">
+      <div class="bg-white p-6 rounded-2xl shadow"><p class="text-gray-500">Total Products</p><h2 id="adminProductCount" class="text-3xl font-bold text-blue-600">0</h2></div>
+      <div class="bg-white p-6 rounded-2xl shadow"><p class="text-gray-500">Total Orders</p><h2 id="adminOrderCount" class="text-3xl font-bold text-green-600">0</h2></div>
+      <div class="bg-white p-6 rounded-2xl shadow"><p class="text-gray-500">Total Sales</p><h2 id="adminSales" class="text-3xl font-bold text-purple-600">$0.00</h2></div>
+      <div class="bg-white p-6 rounded-2xl shadow"><p class="text-gray-500">Total Coupons</p><h2 id="adminCouponCount" class="text-3xl font-bold text-orange-600">0</h2></div>
+    </div>
+
+    <div class="flex flex-wrap gap-3 mb-6">
+      <button onclick="showAdminSection('productsSection')" class="bg-blue-600 text-white px-5 py-3 rounded-lg font-semibold">📦 Products</button>
+      <button onclick="showAdminSection('ordersSection')" class="bg-green-600 text-white px-5 py-3 rounded-lg font-semibold">🛒 Orders</button>
+      <button onclick="showAdminSection('couponsSection')" class="bg-purple-600 text-white px-5 py-3 rounded-lg font-semibold">🎟️ Coupons</button>
+    </div>
+
+    <section id="productsSection" class="bg-white rounded-2xl shadow p-6">
+      <div class="flex justify-between items-center mb-6"><h2 class="text-2xl font-bold">Product Management</h2><button onclick="openAddProduct()" class="bg-blue-600 text-white px-5 py-3 rounded-lg font-bold">+ Add Product</button></div>
+      <div id="adminProductList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </section>
+
+    <section id="ordersSection" class="bg-white rounded-2xl shadow p-6 hidden">
+      <h2 class="text-2xl font-bold mb-6">Order Management</h2>
+      <div id="adminOrderList" class="space-y-5"></div>
+    </section>
+
+    <section id="couponsSection" class="bg-white rounded-2xl shadow p-6 hidden">
+      <div class="flex justify-between items-center mb-6"><h2 class="text-2xl font-bold">Coupon Management</h2><button onclick="openAddCoupon()" class="bg-purple-600 text-white px-5 py-3 rounded-lg font-bold">+ Add Coupon</button></div>
+      <div id="adminCouponList" class="space-y-3"></div>
+    </section>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div id="productModal" class="fixed inset-0 bg-black/60 z-[300] hidden items-center justify-center p-4">
+  <div class="bg-white w-full max-w-md rounded-2xl p-6">
+    <h2 id="productModalTitle" class="text-2xl font-bold mb-5">Add Product</h2>
+    <input id="productId" type="hidden">
+    <input id="productName" type="text" placeholder="Product Name" class="w-full border rounded-lg px-4 py-3 mb-3">
+    <input id="productPrice" type="number" step="0.01" placeholder="Price" class="w-full border rounded-lg px-4 py-3 mb-3">
+    <input id="productRating" type="number" step="0.1" min="0" max="5" placeholder="Rating" class="w-full border rounded-lg px-4 py-3 mb-3">
+    <input id="productIcon" type="text" placeholder="Lucide Icon e.g. laptop" class="w-full border rounded-lg px-4 py-3 mb-5">
+    <button onclick="saveProduct()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold">Save Product</button>
+    <button onclick="closeProductModal()" class="w-full mt-3 bg-gray-200 py-3 rounded-lg font-semibold">Cancel</button>
+  </div>
+</div>
+
+<!-- COUPON MODAL -->
+<div id="couponModal" class="fixed inset-0 bg-black/60 z-[300] hidden items-center justify-center p-4">
+  <div class="bg-white w-full max-w-md rounded-2xl p-6">
+    <h2 class="text-2xl font-bold mb-5">Add Coupon</h2>
+    <input id="couponCode" type="text" placeholder="Coupon Code e.g. SAVE20" class="w-full border rounded-lg px-4 py-3 mb-3 uppercase">
+    <input id="couponPercent" type="number" min="1" max="100" placeholder="Discount Percentage" class="w-full border rounded-lg px-4 py-3 mb-5">
+    <button onclick="saveCoupon()" class="w-full bg-purple-600 text-white py-3 rounded-lg font-bold">Save Coupon</button>
+    <button onclick="closeCouponModal()" class="w-full mt-3 bg-gray-200 py-3 rounded-lg font-semibold">Cancel</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+import { getDatabase, ref, set, push, onValue, update, remove, get, child } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAX_fx6RKnoN_dEPwBHgY54dQbL5_g-zrA",
+  authDomain: "disaster-management-b3eb3.firebaseapp.com",
+  databaseURL: "https://disaster-management-b3eb3-default-rtdb.firebaseio.com",
+  projectId: "disaster-management-b3eb3",
+  storageBucket: "disaster-management-b3eb3.firebasestorage.app",
+  messagingSenderId: "522938317909",
+  appId: "1:522938317909:web:ba40ed358c5f3da5b6e8dc"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const productsRef = ref(db, "products");
+const ordersRef = ref(db, "orders");
+const couponsRef = ref(db, "coupons");
+
+let clientId = localStorage.getItem("techstore_clientId");
+if (!clientId) {
+  clientId = "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,9);
+  localStorage.setItem("techstore_clientId", clientId);
+}
+const cartRef = ref(db, `carts/${clientId}`);
+
+let products = [];
+let cart = [];
+let couponPercent = 0;
+let couponCodeActive = null;
+
+const defaultProductsSeed = {
+  "1": {id:1,name:"Wireless Headphones",price:49.99,rating:4.5,icon:"headphones"},
+  "2": {id:2,name:"Smart Watch",price:79.99,rating:4.5,icon:"watch"},
+  "3": {id:3,name:"Gaming Mouse",price:29.99,rating:4.5,icon:"mouse"},
+  "4": {id:4,name:"Bluetooth Speaker",price:39.99,rating:4.5,icon:"speaker"}
+};
+
+const arr = v => v ? Object.entries(v).map(([key,val]) => ({...val,_key:key})) : [];
+
+async function seedProducts(){
+  const snap = await get(productsRef);
+  if(!snap.exists()) await set(productsRef, defaultProductsSeed);
+}
+
+onValue(productsRef, snap => {
+  products = arr(snap.val());
+  renderProducts(products);
+  renderAdminProducts();
+  document.getElementById("adminProductCount").textContent = products.length;
+  lucide.createIcons();
+});
+
+onValue(cartRef, snap => {
+  cart = arr(snap.val());
+  cart.forEach(i => i.qty = Number(i.qty)||0);
+  updateCart();
+});
+
+async function renderProducts(list){
+  document.getElementById("productGrid").innerHTML = list.map(p => `
+  <div class="bg-white rounded-2xl shadow-md hover:shadow-2xl transition overflow-hidden">
+    <div class="h-48 bg-gray-100 flex items-center justify-center"><div class="w-28 h-28 rounded-2xl bg-white shadow flex items-center justify-center"><i data-lucide="${p.icon||"box"}" class="w-16 h-16 text-blue-600"></i></div></div>
+    <div class="p-5">
+      <h3 class="text-xl font-bold mb-2">${escapeHtml(p.name)}</h3>
+      <p class="text-2xl font-bold text-blue-600">$${Number(p.price).toFixed(2)}</p>
+      <div class="flex items-center gap-2 my-4"><span class="text-yellow-400 text-xl">★★★★★</span><span class="text-gray-500 text-sm">${Number(p.rating||0).toFixed(1)}/5</span></div>
+      <button onclick="addToCart('${p._key}')" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700"><span class="flex items-center justify-center gap-2"><i data-lucide="shopping-cart" class="w-5 h-5"></i>Add to Cart</span></button>
+    </div>
+  </div>`).join("");
+  lucide.createIcons();
+}
+
+function escapeHtml(s=""){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));}
+
+window.addToCart = async key => {
+  const p = products.find(x=>x._key===key); if(!p)return;
+  const existing=cart.find(x=>x._key===key);
+  if(existing) existing.qty++;
+  else cart.push({id:p.id,name:p.name,price:Number(p.price),qty:1,_key:key});
+  await writeCart(); openCart();
+};
+
+async function writeCart(){
+  const data={}; cart.forEach(x=>data[x._key]={id:x.id,name:x.name,price:x.price,qty:x.qty});
+  await set(cartRef,Object.keys(data).length?data:null);
+}
+
+function updateCart(){
+  document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+Number(x.qty||0),0);
+  document.getElementById("cartItems").innerHTML=cart.length?cart.map(i=>`
+  <div class="border rounded-xl p-4 shadow-sm">
+    <div class="flex justify-between"><div><h3 class="font-bold">${escapeHtml(i.name)}</h3><p class="text-blue-600 font-semibold">$${Number(i.price).toFixed(2)}</p></div>
+    <button onclick="removeFromCart('${i._key}')" class="text-red-500"><i data-lucide="trash-2"></i></button></div>
+    <div class="flex items-center justify-between mt-4"><span>Quantity</span><div class="flex items-center gap-3"><button onclick="changeQty('${i._key}',-1)" class="w-8 h-8 bg-gray-200 rounded-full">−</button><b>${i.qty}</b><button onclick="changeQty('${i._key}',1)" class="w-8 h-8 bg-gray-200 rounded-full">+</button></div></div>
+    <div class="text-right mt-3 font-bold">Item Total: $${(i.price*i.qty).toFixed(2)}</div>
+  </div>`).join(""):`<div class="text-center py-12"><i data-lucide="shopping-cart" class="w-16 h-16 mx-auto text-gray-300 mb-4"></i><p class="text-gray-500">Your cart is empty.</p></div>`;
+  calculateBill(); lucide.createIcons();
+}
+
+function calculateBill(){
+  const subtotal=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const discount=subtotal*(couponPercent/100), total=subtotal-discount;
+  document.getElementById("subtotal").textContent="$"+subtotal.toFixed(2);
+  document.getElementById("discount").textContent="- $"+discount.toFixed(2);
+  document.getElementById("total").textContent="$"+total.toFixed(2);
+  document.getElementById("checkoutTotal").textContent="$"+total.toFixed(2);
+}
+window.changeQty=async(key,amt)=>{const i=cart.find(x=>x._key===key);if(!i)return;i.qty+=amt;if(i.qty<=0)cart=cart.filter(x=>x._key!==key);await writeCart();};
+window.removeFromCart=async key=>{cart=cart.filter(x=>x._key!==key);if(!cart.length){couponPercent=0;couponCodeActive=null;}await writeCart();};
+
+function openCart(){document.getElementById("cartPanel").classList.remove("translate-x-full");document.getElementById("cartOverlay").classList.remove("hidden");}
+window.toggleCart=()=>{document.getElementById("cartPanel").classList.toggle("translate-x-full");document.getElementById("cartOverlay").classList.toggle("hidden");};
+
+window.applyCoupon=async()=>{
+  const code=document.getElementById("promoCode").value.trim().toUpperCase(), msg=document.getElementById("couponMessage");
+  if(!code||!cart.length){msg.textContent=!code?"Enter a promo code.":"Add products to cart first.";msg.className="text-sm mt-2 text-red-500";return;}
+  const snap=await get(ref(db,`coupons/${code}`));
+  if(snap.exists()&&Number(snap.val().percent)>0){
+    couponPercent=Number(snap.val().percent);couponCodeActive=code;
+    msg.textContent=`Coupon applied! You got ${couponPercent}% discount.`;msg.className="text-sm mt-2 text-green-600";calculateBill();
+  }else{couponPercent=0;couponCodeActive=null;msg.textContent="Invalid promo code.";msg.className="text-sm mt-2 text-red-500";calculateBill();}
+};
+
+window.openCheckout=()=>{if(!cart.length)return alert("Your cart is empty!");calculateBill();document.getElementById("checkoutModal").classList.remove("hidden");document.getElementById("checkoutModal").classList.add("flex");};
+window.closeCheckout=()=>{document.getElementById("checkoutModal").classList.add("hidden");document.getElementById("checkoutModal").classList.remove("flex");};
+
+window.placeOrder=async e=>{
+  e.preventDefault(); if(!cart.length)return;
+  const subtotal=cart.reduce((s,i)=>s+i.price*i.qty,0),discount=subtotal*(couponPercent/100),total=subtotal-discount;
+  const orderRef=push(ordersRef);
+  await set(orderRef,{clientId,items:cart,subtotal,discount,total,customerName:document.getElementById("customerName").value.trim(),deliveryAddress:document.getElementById("deliveryAddress").value.trim(),coupon:couponCodeActive||null,status:"Pending",createdAt:Date.now()});
+  await set(cartRef,null);cart=[];couponPercent=0;couponCodeActive=null;document.getElementById("customerName").value="";document.getElementById("deliveryAddress").value="";document.getElementById("promoCode").value="";document.getElementById("couponMessage").textContent="";closeCheckout();document.getElementById("cartPanel").classList.add("translate-x-full");document.getElementById("cartOverlay").classList.add("hidden");document.getElementById("orderIdDisplay").textContent="#"+orderRef.key;document.getElementById("successModal").classList.remove("hidden");document.getElementById("successModal").classList.add("flex");loadAdminData();
+};
+window.closeSuccess=()=>{document.getElementById("successModal").classList.add("hidden");document.getElementById("successModal").classList.remove("flex");};
+
+document.getElementById("search").addEventListener("input",e=>{const q=e.target.value.toLowerCase();renderProducts(products.filter(p=>(p.name||"").toLowerCase().includes(q)));});
+
+window.openAdminLogin=()=>{document.getElementById("adminLoginModal").classList.remove("hidden");document.getElementById("adminLoginModal").classList.add("flex");};
+window.closeAdminLogin=()=>{document.getElementById("adminLoginModal").classList.add("hidden");document.getElementById("adminLoginModal").classList.remove("flex");};
+window.adminLogin=()=>{
+  const u=document.getElementById("adminUsername").value.trim(),p=document.getElementById("adminPassword").value;
+  if(u==="admin"&&p==="admin123"){localStorage.setItem("techstore_admin","true");closeAdminLogin();document.getElementById("adminDashboard").classList.remove("hidden");loadAdminData();}
+  else document.getElementById("adminLoginMessage").textContent="Invalid username or password.";
+};
+window.adminLogout=()=>{localStorage.removeItem("techstore_admin");document.getElementById("adminDashboard").classList.add("hidden");};
+window.showAdminSection=id=>{["productsSection","ordersSection","couponsSection"].forEach(x=>document.getElementById(x).classList.add("hidden"));document.getElementById(id).classList.remove("hidden");if(id==="ordersSection")loadOrders();if(id==="couponsSection")loadCoupons();};
+
+window.openAddProduct=()=>{document.getElementById("productModalTitle").textContent="Add Product";["productId","productName","productPrice","productRating","productIcon"].forEach(x=>document.getElementById(x).value="");document.getElementById("productModal").classList.remove("hidden");document.getElementById("productModal").classList.add("flex");};
+window.closeProductModal=()=>{document.getElementById("productModal").classList.add("hidden");document.getElementById("productModal").classList.remove("flex");};
+window.editProduct=p=>{document.getElementById("productModalTitle").textContent="Edit Product";document.getElementById("productId").value=p._key;document.getElementById("productName").value=p.name||"";document.getElementById("productPrice").value=p.price||"";document.getElementById("productRating").value=p.rating||"";document.getElementById("productIcon").value=p.icon||"box";document.getElementById("productModal").classList.remove("hidden");document.getElementById("productModal").classList.add("flex");};
+window.saveProduct=async()=>{
+  const key=document.getElementById("productId").value,name=document.getElementById("productName").value.trim(),price=Number(document.getElementById("productPrice").value),rating=Number(document.getElementById("productRating").value)||0,icon=document.getElementById("productIcon").value.trim()||"box";
+  if(!name||!price)return alert("Enter product name and price.");
+  const data={id:key?products.find(p=>p._key===key)?.id:Date.now(),name,price,rating,icon};
+  await set(ref(db,`products/${key||push(productsRef).key}`),data);closeProductModal();loadAdminData();
+};
+window.deleteProduct=async key=>{if(confirm("Delete this product?"))await remove(ref(db,`products/${key}`));};
+
+function renderAdminProducts(){
+ document.getElementById("adminProductList").innerHTML=products.map(p=>`
+ <div class="border rounded-xl p-4">
+   <div class="flex items-center justify-center h-24 bg-gray-100 rounded-lg mb-3"><i data-lucide="${p.icon||"box"}" class="w-12 h-12 text-blue-600"></i></div>
+   <h3 class="font-bold">${escapeHtml(p.name)}</h3><p class="text-blue-600 font-bold">$${Number(p.price).toFixed(2)}</p>
+   <div class="flex gap-2 mt-3"><button onclick='editProduct(${JSON.stringify(p)})' class="flex-1 bg-yellow-500 text-white py-2 rounded-lg">Edit</button><button onclick="deleteProduct('${p._key}')" class="flex-1 bg-red-600 text-white py-2 rounded-lg">Delete</button></div>
+ </div>`).join("")||"<p>No products found.</p>";lucide.createIcons();
+}
+
+window.openAddCoupon=()=>{document.getElementById("couponCode").value="";document.getElementById("couponPercent").value="";document.getElementById("couponModal").classList.remove("hidden");document.getElementById("couponModal").classList.add("flex");};
+window.closeCouponModal=()=>{document.getElementById("couponModal").classList.add("hidden");document.getElementById("couponModal").classList.remove("flex");};
+window.saveCoupon=async()=>{
+ const code=document.getElementById("couponCode").value.trim().toUpperCase(),percent=Number(document.getElementById("couponPercent").value);
+ if(!code||percent<1||percent>100)return alert("Enter a valid coupon and percentage.");
+ await set(ref(db,`coupons/${code}`),{code,percent,createdAt:Date.now()});closeCouponModal();loadCoupons();
+};
+window.deleteCoupon=async code=>{if(confirm("Delete this coupon?"))await remove(ref(db,`coupons/${code}`));};
+
+async function loadCoupons(){
+ const snap=await get(couponsRef),list=arr(snap.val());
+ document.getElementById("adminCouponCount").textContent=list.length;
+ document.getElementById("adminCouponList").innerHTML=list.length?list.map(c=>`<div class="border rounded-xl p-4 flex justify-between items-center"><div><b class="text-lg">${escapeHtml(c.code||c._key)}</b><p class="text-gray-500">${Number(c.percent)}% discount</p></div><button onclick="deleteCoupon('${c._key}')" class="bg-red-600 text-white px-4 py-2 rounded-lg">Delete</button></div>`).join(""):"<p class='text-gray-500'>No coupons found.</p>";
+}
+
+async function loadOrders(){
+ const snap=await get(ordersRef),list=arr(snap.val()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ document.getElementById("adminOrderCount").textContent=list.length;
+ document.getElementById("adminSales").textContent="$"+list.reduce((s,o)=>s+Number(o.total||0),0).toFixed(2);
+ document.getElementById("adminOrderList").innerHTML=list.length?list.map(o=>`
+ <div class="border rounded-xl p-5">
+  <div class="flex flex-col md:flex-row justify-between gap-3"><div><b>Order #${o._key}</b><p>Customer: ${escapeHtml(o.customerName)}</p><p>Address: ${escapeHtml(o.deliveryAddress)}</p></div><div class="text-right"><b class="text-green-600">$${Number(o.total||0).toFixed(2)}</b><p>${o.status||"Pending"}</p></div></div>
+  <div class="mt-4 text-sm text-gray-600">${(o.items||[]).map(i=>`${escapeHtml(i.name)} × ${i.qty}`).join(", ")}</div>
+ </div>`).join(""):"<p class='text-gray-500'>No orders found.</p>";
+}
+
+window.loadAdminData=async()=>{document.getElementById("adminProductCount").textContent=products.length;await loadOrders();await loadCoupons();renderAdminProducts();};
+seedProducts().catch(console.error);
+lucide.createIcons();
+
+if(localStorage.getItem("techstore_admin")==="true"){document.getElementById("adminDashboard").classList.remove("hidden");setTimeout(loadAdminData,500);}
+</script>
+
+<script>
+(function(){
+if(!window.chatbase||window.chatbase("getState")!=="initialized"){
+window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};
+window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q")return target.q;return(...args)=>target(prop,...args)}})
+}
+const onLoad=()=>{const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="w80cRdzvr62Mr8z63nlI7";script.domain="www.chatbase.co";document.body.appendChild(script)};
+if(document.readyState==="complete")onLoad();else window.addEventListener("load",onLoad);
+})();
+</script>
+</body>
+</html>'''
+
